@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unit 2: My House - Quiz Ôn Tập</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:'Segoe UI',Arial,sans-serif;
+    background:linear-gradient(135deg,#eef2ff 0%,#f5f7fa 100%);
+    min-height:100vh;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:24px 12px;
+    color:#1f2937;
+  }
+  .card{
+    background:#fff;
+    width:100%;
+    max-width:680px;
+    border-radius:16px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.08);
+    overflow:hidden;
+  }
+  .header{
+    background:linear-gradient(135deg,#4f46e5,#6366f1);
+    color:#fff;
+    padding:22px 24px;
+    text-align:center;
+  }
+  .header h1{font-size:20px;font-weight:700;margin-bottom:4px;}
+  .header p{font-size:13px;opacity:0.9;}
+  .body{padding:24px;}
+  #screen-name .field{margin-bottom:16px;}
+  #screen-name label{display:block;font-size:14px;font-weight:600;margin-bottom:6px;color:#374151;}
+  #screen-name input{
+    width:100%;padding:12px 14px;border:2px solid #e5e7eb;border-radius:10px;
+    font-size:15px;outline:none;transition:border-color .15s;
+  }
+  #screen-name input:focus{border-color:#6366f1;}
+  .rules{
+    background:#f3f4f6;border-radius:10px;padding:14px 16px;margin-bottom:18px;
+    font-size:13px;line-height:1.7;color:#4b5563;
+  }
+  .rules b{color:#1f2937;}
+  .err-msg{color:#dc2626;font-size:13px;margin-top:-8px;margin-bottom:14px;display:none;}
+  .btn{
+    display:inline-block;width:100%;padding:13px;border:none;border-radius:10px;
+    font-size:15px;font-weight:700;cursor:pointer;transition:transform .1s, opacity .15s;
+  }
+  .btn:active{transform:scale(0.98);}
+  .btn-primary{background:#4f46e5;color:#fff;}
+  .btn-primary:hover{background:#4338ca;}
+  .btn-secondary{background:#e5e7eb;color:#374151;margin-top:10px;}
+  .btn-secondary:hover{background:#d1d5db;}
+  .btn:disabled{opacity:.5;cursor:not-allowed;}
+  #screen-quiz{display:none;}
+  .quiz-topbar{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:14px 24px;border-bottom:1px solid #f0f1f3;background:#fafafa;
+    position:sticky;top:0;z-index:5;
+  }
+  .student-tag{font-size:13px;color:#6b7280;font-weight:600;}
+  .timer{
+    font-size:17px;font-weight:800;color:#4f46e5;
+    background:#eef2ff;padding:6px 14px;border-radius:20px;
+    min-width:78px;text-align:center;
+  }
+  .timer.warning{color:#dc2626;background:#fee2e2;}
+  .progress-wrap{padding:14px 24px 0;}
+  .progress-bar{height:6px;background:#e5e7eb;border-radius:4px;overflow:hidden;}
+  .progress-fill{height:100%;background:#4f46e5;width:0%;transition:width .2s;}
+  .progress-text{font-size:12px;color:#9ca3af;margin-top:6px;}
+  .questions{padding:8px 24px 4px;}
+  .q-block{
+    padding:18px 0;border-bottom:1px solid #f0f1f3;
+  }
+  .q-block:last-child{border-bottom:none;}
+  .q-num{
+    display:inline-block;background:#4f46e5;color:#fff;font-size:12px;font-weight:700;
+    width:24px;height:24px;border-radius:50%;text-align:center;line-height:24px;margin-right:8px;
+  }
+  .q-tag{
+    display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;
+    margin-left:6px;vertical-align:middle;
+  }
+  .tag-vocab{background:#dcfce7;color:#15803d;}
+  .tag-grammar{background:#dbeafe;color:#1d4ed8;}
+  .q-text{font-size:15px;font-weight:600;margin:8px 0 12px;line-height:1.5;}
+  .options{display:flex;flex-direction:column;gap:8px;}
+  .option{
+    display:flex;align-items:center;gap:10px;
+    border:1.5px solid #e5e7eb;border-radius:10px;padding:10px 12px;
+    cursor:pointer;font-size:14px;transition:all .12s;
+  }
+  .option:hover{border-color:#a5b4fc;background:#f5f6ff;}
+  .option.selected{border-color:#4f46e5;background:#eef2ff;font-weight:600;}
+  .option input{accent-color:#4f46e5;width:16px;height:16px;flex-shrink:0;}
+  .opt-letter{
+    width:22px;height:22px;border-radius:50%;background:#f3f4f6;color:#6b7280;
+    font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .option.selected .opt-letter{background:#4f46e5;color:#fff;}
+  .submit-wrap{padding:18px 24px 24px;}
+  #screen-result{display:none;text-align:center;padding:8px 8px 4px;}
+  .result-icon{font-size:52px;margin-bottom:10px;}
+  .result-title{font-size:20px;font-weight:800;margin-bottom:6px;}
+  .result-sub{font-size:14px;color:#6b7280;margin-bottom:22px;}
+  .score-box{
+    background:#f9fafb;border-radius:14px;padding:20px;margin-bottom:20px;
+    border:1.5px solid #f0f1f3;
+  }
+  .score-row{display:flex;justify-content:space-between;font-size:14px;padding:8px 4px;color:#4b5563;}
+  .score-row b{color:#1f2937;}
+  .score-wrong{font-size:38px;font-weight:800;color:#dc2626;margin:4px 0;}
+  .score-wrong.pass{color:#16a34a;}
+  .pass-banner{
+    background:#dcfce7;color:#15803d;border-radius:10px;padding:12px;font-size:14px;font-weight:700;margin-bottom:18px;
+  }
+  .fail-banner{
+    background:#fee2e2;color:#b91c1c;border-radius:10px;padding:12px;font-size:14px;font-weight:700;margin-bottom:18px;line-height:1.6;
+  }
+  .footer-note{
+    text-align:center;font-size:11px;color:#c4c4c8;padding:14px;
+  }
+  @media(max-width:480px){
+    .body{padding:18px;}
+    .questions{padding:4px 16px 4px;}
+    .quiz-topbar{padding:12px 16px;}
+    .progress-wrap{padding:12px 16px 0;}
+    .submit-wrap{padding:16px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+
+  <div class="header">
+    <h1>📘 UNIT 2: MY HOUSE</h1>
+    <p>Ôn tập Từ vựng &amp; Ngữ pháp — Lớp 6 (Global Success)</p>
+  </div>
+
+  <div class="body">
+
+    <div id="screen-name">
+      <div class="rules">
+        📋 <b>Thông tin bài làm:</b><br>
+        • Số câu hỏi: <b>20 câu</b> (từ vựng &amp; ngữ pháp Unit 2)<br>
+        • Thời gian làm bài: <b>10 phút</b> (tự động nộp khi hết giờ)<br>
+        • Sau khi nộp bài: chỉ hiển thị <b>số câu sai</b>, không hiển thị đáp án đúng<br>
+        • Nếu sai <b>quá 4 câu</b> (đúng dưới 16/20): bắt buộc <b>làm lại toàn bộ</b> bài
+      </div>
+      <div class="field">
+        <label for="studentName">👤 Họ và tên học sinh (bắt buộc)</label>
+        <input type="text" id="studentName" placeholder="Nhập họ và tên của em...">
+      </div>
+      <div class="err-msg" id="nameError">⚠️ Vui lòng nhập tên trước khi bắt đầu làm bài.</div>
+      <button class="btn btn-primary" onclick="startQuiz()">Bắt đầu làm bài →</button>
+    </div>
+
+    <div id="screen-quiz"></div>
+
+    <div id="screen-result">
+      <div class="result-icon" id="resultIcon">📊</div>
+      <div class="result-title" id="resultTitle">Đã nộp bài</div>
+      <div class="result-sub" id="resultSub"></div>
+
+      <div class="score-box">
+        <div class="score-row"><span>Học sinh</span><b id="resName">-</b></div>
+        <div class="score-row"><span>Số câu đã làm</span><b id="resAnswered">-</b>/20</div>
+        <div style="margin:14px 0;">
+          <div style="font-size:13px;color:#6b7280;">Số câu sai</div>
+          <div class="score-wrong" id="resWrong">0</div>
+        </div>
+        <div class="score-row"><span>Thời gian sử dụng</span><b id="resTime">-</b></div>
+      </div>
+
+      <div id="passBanner" class="pass-banner" style="display:none;">
+        ✅ Đạt yêu cầu! Số câu sai nằm trong giới hạn cho phép (≤ 4 câu).
+      </div>
+      <div id="failBanner" class="fail-banner" style="display:none;">
+        ❌ Chưa đạt — sai quá 4 câu. Em cần <b>làm lại toàn bộ bài</b> để củng cố kiến thức.
+      </div>
+
+      <button class="btn btn-primary" id="retryBtn" onclick="resetQuiz()" style="display:none;">Làm lại toàn bộ bài →</button>
+      <button class="btn btn-secondary" onclick="resetQuiz()" id="restartOptionalBtn" style="display:none;">Làm lại từ đầu (tùy chọn)</button>
+    </div>
+
+  </div>
+
+  <div class="footer-note">Quiz ôn tập tiếng Anh — Unit 2: My House — Grade 6 Global Success</div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {tag:"vocab", q:"What do we call the room where we cook food?", options:["bathroom","kitchen","bedroom","garage"], correct:1},
+  {tag:"vocab", q:"We sleep in the ______.", options:["living room","kitchen","bedroom","garage"], correct:2},
+  {tag:"vocab", q:"A ______ is a piece of furniture we sit on to relax or watch TV.", options:["sofa","sink","cooker","wardrobe"], correct:0},
+  {tag:"vocab", q:"We keep our clothes in a ______.", options:["fridge","wardrobe","cooker","sink"], correct:1},
+  {tag:"vocab", q:"A room under the roof, often used for storage, is called an ______.", options:["attic","cellar","garage","hall"], correct:0},
+  {tag:"vocab", q:"We use a ______ to keep food cold and fresh.", options:["cooker","fridge","microwave","dishwasher"], correct:1},
+  {tag:"vocab", q:"The place where we park the car is called the ______.", options:["garden","garage","balcony","hall"], correct:1},
+  {tag:"vocab", q:"A ______ is a soft cloth cover used to keep warm in bed.", options:["pillow","blanket","curtain","cushion"], correct:1},
+  {tag:"vocab", q:"The room where the family has meals together is the ______.", options:["dining room","bathroom","kitchen","bedroom"], correct:0},
+  {tag:"vocab", q:"We use a ______ to wash dishes automatically.", options:["cooker","dishwasher","fridge","microwave"], correct:1},
+  {tag:"grammar", q:"______ a sofa in the living room.", options:["There is","There are","Is there","Are there"], correct:0},
+  {tag:"grammar", q:"______ any books on the shelf?", options:["Is there","Are there","There is","There are"], correct:1},
+  {tag:"grammar", q:"There ______ two bedrooms in my house.", options:["is","are","has","have"], correct:1},
+  {tag:"grammar", q:"The cat is ______ the table. (directly underneath)", options:["under","below","between","among"], correct:0},
+  {tag:"grammar", q:"My room is ______ my sister's room and the bathroom. (only 2 objects)", options:["among","between","next","under"], correct:1},
+  {tag:"grammar", q:"The boy has a bag. → It's the ______ bag.", options:["boy's","boys'","boys","boy"], correct:0},
+  {tag:"grammar", q:"This is the room of the teachers. → It's the ______ room.", options:["teacher's","teachers'","teachers's","teacher"], correct:1},
+  {tag:"grammar", q:"______ there a TV in your bedroom?", options:["Is","Are","Does","Do"], correct:0},
+  {tag:"grammar", q:"There ______ any milk in the fridge now.", options:["is","isn't","are","aren't"], correct:1},
+  {tag:"grammar", q:"The picture is ______ the bed. (directly above)", options:["above","behind","next to","in front of"], correct:0}
+];
+const TIME_LIMIT_SECONDS = 10 * 60;
+const FAIL_THRESHOLD_WRONG = 4;
+
+let studentName = "";
+let userAnswers = new Array(QUESTIONS.length).fill(null);
+let timeLeft = TIME_LIMIT_SECONDS;
+let timerInterval = null;
+let timeUsedSeconds = 0;
+let submitted = false;
+
+function startQuiz(){
+  const nameInput = document.getElementById('studentName');
+  const name = nameInput.value.trim();
+  if(!name){
+    document.getElementById('nameError').style.display = 'block';
+    nameInput.focus();
+    return;
+  }
+  document.getElementById('nameError').style.display = 'none';
+  studentName = name;
+
+  document.getElementById('screen-name').style.display = 'none';
+  document.getElementById('screen-result').style.display = 'none';
+  buildQuizScreen();
+  document.getElementById('screen-quiz').style.display = 'block';
+
+  timeLeft = TIME_LIMIT_SECONDS;
+  submitted = false;
+  startTimer();
+}
+
+function buildQuizScreen(){
+  const container = document.getElementById('screen-quiz');
+  let html = `
+    <div class="quiz-topbar">
+      <div class="student-tag">👤 ${escapeHtml(studentName)}</div>
+      <div class="timer" id="timerDisplay">10:00</div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-text" id="progressText">0/20 câu đã trả lời</div>
+    </div>
+    <div class="questions">
+  `;
+
+  QUESTIONS.forEach((item, idx) => {
+    const tagLabel = item.tag === 'vocab' ? 'Từ vựng' : 'Ngữ pháp';
+    const tagClass = item.tag === 'vocab' ? 'tag-vocab' : 'tag-grammar';
+    html += `
+      <div class="q-block">
+        <div>
+          <span class="q-num">${idx+1}</span>
+          <span class="q-tag ${tagClass}">${tagLabel}</span>
+        </div>
+        <div class="q-text">${escapeHtml(item.q)}</div>
+        <div class="options" id="opts-${idx}">
+    `;
+    item.options.forEach((opt, oIdx) => {
+      const letter = String.fromCharCode(65 + oIdx);
+      html += `
+        <label class="option" id="opt-${idx}-${oIdx}" onclick="selectAnswer(${idx},${oIdx})">
+          <span class="opt-letter">${letter}</span>
+          <input type="radio" name="q${idx}" style="display:none;">
+          <span>${escapeHtml(opt)}</span>
+        </label>
+      `;
+    });
+    html += `</div></div>`;
+  });
+
+  html += `
+    </div>
+    <div class="submit-wrap">
+      <button class="btn btn-primary" onclick="confirmSubmit()">Nộp bài</button>
+    </div>
+  `;
+
+  container.innerHTML = html;
+}
+
+function selectAnswer(qIdx, oIdx){
+  if(submitted) return;
+  userAnswers[qIdx] = oIdx;
+  const opts = document.querySelectorAll(`#opts-${qIdx} .option`);
+  opts.forEach((el,i) => {
+    if(i === oIdx) el.classList.add('selected');
+    else el.classList.remove('selected');
+  });
+  updateProgress();
+}
+
+function updateProgress(){
+  const answered = userAnswers.filter(a => a !== null).length;
+  const pct = Math.round((answered / QUESTIONS.length) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `${answered}/${QUESTIONS.length} câu đã trả lời`;
+}
+
+function startTimer(){
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    timeUsedSeconds = TIME_LIMIT_SECONDS - timeLeft;
+    updateTimerDisplay();
+    if(timeLeft <= 0){
+      clearInterval(timerInterval);
+      finishQuiz(true);
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay(){
+  const m = Math.floor(timeLeft / 60);
+  const s = timeLeft % 60;
+  const display = document.getElementById('timerDisplay');
+  if(!display) return;
+  display.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  if(timeLeft <= 60){
+    display.classList.add('warning');
+  }
+}
+
+function confirmSubmit(){
+  const answered = userAnswers.filter(a => a !== null).length;
+  if(answered < QUESTIONS.length){
+    const ok = confirm(`Bạn mới làm ${answered}/${QUESTIONS.length} câu. Bạn có chắc muốn nộp bài không?`);
+    if(!ok) return;
+  }
+  clearInterval(timerInterval);
+  timeUsedSeconds = TIME_LIMIT_SECONDS - timeLeft;
+  finishQuiz(false);
+}
+
+function finishQuiz(autoSubmitted){
+  if(submitted) return;
+  submitted = true;
+  clearInterval(timerInterval);
+
+  let wrong = 0;
+  let answered = 0;
+  QUESTIONS.forEach((item, idx) => {
+    if(userAnswers[idx] === null){
+      wrong++;
+    } else {
+      answered++;
+      if(userAnswers[idx] !== item.correct) wrong++;
+    }
+  });
+
+  showResult(wrong, answered, autoSubmitted);
+}
+
+function showResult(wrong, answered, autoSubmitted){
+  document.getElementById('screen-quiz').style.display = 'none';
+  const resultScreen = document.getElementById('screen-result');
+
+  document.getElementById('resName').textContent = studentName;
+  document.getElementById('resAnswered').textContent = answered;
+  document.getElementById('resWrong').textContent = wrong;
+
+  const m = Math.floor(timeUsedSeconds / 60);
+  const s = timeUsedSeconds % 60;
+  document.getElementById('resTime').textContent = `${m} phút ${s} giây`;
+
+  const failed = wrong > FAIL_THRESHOLD_WRONG;
+  const wrongEl = document.getElementById('resWrong');
+  const titleEl = document.getElementById('resultTitle');
+  const subEl = document.getElementById('resultSub');
+  const iconEl = document.getElementById('resultIcon');
+
+  if(autoSubmitted){
+    subEl.textContent = "⏰ Hết giờ — bài làm đã được tự động nộp.";
+  } else {
+    subEl.textContent = "Bài làm đã được nộp thành công.";
+  }
+
+  if(failed){
+    wrongEl.classList.remove('pass');
+    titleEl.textContent = "Chưa đạt yêu cầu";
+    iconEl.textContent = "📌";
+    document.getElementById('failBanner').style.display = 'block';
+    document.getElementById('passBanner').style.display = 'none';
+    document.getElementById('retryBtn').style.display = 'block';
+    document.getElementById('restartOptionalBtn').style.display = 'none';
+  } else {
+    wrongEl.classList.add('pass');
+    titleEl.textContent = "Hoàn thành bài làm";
+    iconEl.textContent = "🎉";
+    document.getElementById('passBanner').style.display = 'block';
+    document.getElementById('failBanner').style.display = 'none';
+    document.getElementById('retryBtn').style.display = 'none';
+    document.getElementById('restartOptionalBtn').style.display = 'block';
+  }
+
+  resultScreen.style.display = 'block';
+}
+
+function resetQuiz(){
+  userAnswers = new Array(QUESTIONS.length).fill(null);
+  timeLeft = TIME_LIMIT_SECONDS;
+  timeUsedSeconds = 0;
+  submitted = false;
+  clearInterval(timerInterval);
+
+  document.getElementById('screen-result').style.display = 'none';
+  document.getElementById('screen-quiz').style.display = 'none';
+  document.getElementById('screen-name').style.display = 'block';
+  document.getElementById('studentName').value = studentName;
+  document.getElementById('nameError').style.display = 'none';
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+window.addEventListener('beforeunload', function(e){
+  if(!submitted && document.getElementById('screen-quiz').style.display === 'block'){
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
+</script>
+
+</body>
+</html>
